@@ -2,3 +2,4 @@ DragAndZoom/bin/
 DragAndZoom/obj/
 *.user
 *.suo
+dist/

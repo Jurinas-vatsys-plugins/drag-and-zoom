@@ -1,0 +1,89 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  VATSYS_URL: https://vatsys.sawbe.com/downloads/vatSysSetup.zip
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      # vatSys.exe is only referenced, never shipped. It comes from the official
+      # installer, cached until sawbe.com publishes a new one.
+      - name: Check vatSys installer
+        id: vatsys
+        run: |
+          $r = Invoke-WebRequest -Method Head -Uri $env:VATSYS_URL
+          $stamp = ([DateTime]"$($r.Headers['Last-Modified'])").ToString('yyyyMMddHHmmss')
+          "stamp=$stamp" >> $env:GITHUB_OUTPUT
+
+      - uses: actions/cache@v4
+        id: cache
+        with:
+          path: ${{ runner.temp }}/vatsys
+          key: vatsys-${{ steps.vatsys.outputs.stamp }}
+
+      - name: Download vatSys
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP 'vatSysSetup.zip'
+          $setup = Join-Path $env:RUNNER_TEMP 'vatsys-setup'
+          Invoke-WebRequest -Uri $env:VATSYS_URL -OutFile $zip
+          Expand-Archive -Path $zip -DestinationPath $setup -Force
+          $msi = Get-ChildItem $setup -Filter *.msi -Recurse | Select-Object -First 1
+          $p = Start-Process msiexec -Wait -PassThru -ArgumentList '/a', "`"$($msi.FullName)`"", '/qn', "TARGETDIR=`"$env:RUNNER_TEMP\vatsys`""
+          if ($p.ExitCode -ne 0) { throw "msiexec failed with $($p.ExitCode)" }
+
+      - name: Locate vatSys
+        run: |
+          $exe = Get-ChildItem (Join-Path $env:RUNNER_TEMP 'vatsys') -Filter vatSys.exe -Recurse | Select-Object -First 1
+          if (-not $exe) { throw 'vatSys.exe not found in the installer' }
+          Write-Host "Using $($exe.FullName) $($exe.VersionInfo.FileVersion)"
+          "VATSYS_BIN=$($exe.DirectoryName)" >> $env:GITHUB_ENV
+
+      - name: Build
+        run: |
+          dotnet msbuild DragAndZoom/DragAndZoom.csproj -p:Configuration=Release -p:Platform=x86 "-p:VatSysPath=$env:VATSYS_BIN\vatSys.exe" -v:minimal
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          # Same layout as the hand-made releases: a vatSys.DragAndZoom folder with the DLL.
+          $version = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME } else { "dev-$($env:GITHUB_SHA.Substring(0, 7))" }
+          $staging = Join-Path $env:RUNNER_TEMP 'package'
+          New-Item -ItemType Directory -Force (Join-Path $staging 'vatSys.DragAndZoom') | Out-Null
+          Copy-Item DragAndZoom/bin/Release/vatSys.DragAndZoom.dll (Join-Path $staging 'vatSys.DragAndZoom')
+          New-Item -ItemType Directory -Force dist | Out-Null
+          $zip = Join-Path (Resolve-Path dist) "vatSys.DragAndZoom-$version.zip"
+          Compress-Archive -Path (Join-Path $staging 'vatSys.DragAndZoom') -DestinationPath $zip -Force
+          "PACKAGE=$zip" >> $env:GITHUB_ENV
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vatSys.DragAndZoom
+          path: dist/*.zip
+
+      - name: Publish release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag $env:PACKAGE --clobber
+          } else {
+            gh release create $tag $env:PACKAGE --title "Drag and Zoom $tag" --generate-notes
+          }
