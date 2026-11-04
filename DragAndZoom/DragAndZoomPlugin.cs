@@ -882,6 +882,21 @@ namespace vatSys.DragAndZoom
             shortcutButton.Size = new Size(200, 26);
             Controls.Add(shortcutButton);
             y += 30;
+
+            GenericButton shortcutDefault = new GenericButton();
+            shortcutDefault.Text = "Default";
+            shortcutDefault.Size = new Size(98, 26);
+            shortcutDefault.Location = new Point(ControlColumn, y);
+            shortcutDefault.Click += (sender, args) => shortcutButton.Shortcut = new DragAndZoomSettings().SettingsShortcut;
+            Controls.Add(shortcutDefault);
+
+            GenericButton shortcutClear = new GenericButton();
+            shortcutClear.Text = "Clear";
+            shortcutClear.Size = new Size(98, 26);
+            shortcutClear.Location = new Point(ControlColumn + 102, y);
+            shortcutClear.Click += (sender, args) => shortcutButton.Shortcut = Keys.None;
+            Controls.Add(shortcutClear);
+            y += 30;
             Controls.Add(CreateHint("Click, then press keys. Delete clears.", y));
             y += 34;
 
