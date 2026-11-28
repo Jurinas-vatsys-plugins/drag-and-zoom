@@ -178,13 +178,7 @@ Requirements:
 - MSBuild
 - The vatSys installation that will load the plugin
 
-Build against the exact vatSys executable:
-
-```powershell
-.\Build-DragAndZoom.ps1 -VatSysExe "C:\Program Files (x86)\vatSys\bin\vatSys.exe"
-```
-
-Or run MSBuild directly:
+Build with MSBuild against the exact vatSys executable:
 
 ```powershell
 dotnet msbuild DragAndZoom\DragAndZoom.csproj -p:Configuration=Release -p:Platform=x86 "-p:VatSysPath=C:\Program Files (x86)\vatSys\bin\vatSys.exe"
