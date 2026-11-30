@@ -1,6 +1,6 @@
 # Drag and Zoom
 
-An open-source vatSys plugin for persistent ASD panning and mouse-wheel zoom.
+A vatSys plugin that lets you drag the ASD to a new position and keeps it there, and zooms with the mouse wheel.
 
 Repository: <https://github.com/Jurinas-vatsys-plugins/drag-and-zoom>
 
@@ -17,8 +17,8 @@ Repository: <https://github.com/Jurinas-vatsys-plugins/drag-and-zoom>
 - Restores vatSys native middle-button behaviour when another pan button is selected.
 - Adds mouse-wheel zoom using vatSys's configured range limits.
 - Optionally disables the native ASD right-button zoom box.
-- Provides an optional, user-recorded keyboard shortcut for the settings window.
-- Uses a vatSys-style settings window and adds an enable/disable control to the vatSys top menu.
+- Lets you record a keyboard shortcut for the settings window (none by default).
+- Has a vatSys-style settings window and an enable/disable item in the vatSys top menu.
 - Writes diagnostic logs beside the plugin DLL.
 
 ## Installation
@@ -67,17 +67,17 @@ Settings -> Drag and Zoom -> Settings...
 
 ### Plugin state
 
-The top menu contains one mutually exclusive state selector:
+The top menu has an on/off switch:
 
 ```text
 Settings -> Drag and Zoom -> Plugin state -> Active / Inactive
 ```
 
-`Inactive` makes the plugin release all ASD input handling. vatSys native behaviour is then restored without restarting vatSys.
+`Inactive` makes the plugin stop handling ASD input, and vatSys behaves natively again without a restart.
 
 ### Pan Button
 
-Click the mouse-button capture button and press the desired mouse button on it. The available choices are:
+Click the mouse-button capture button and press the mouse button you want on it. The choices are:
 
 - Middle Button
 - Left Button
@@ -110,7 +110,7 @@ If Right Button is selected as the pan button, this option is forced on and lock
 No shortcut is assigned by default. To assign one:
 
 1. Click the keyboard capture button.
-2. Press the desired key combination.
+2. Press the key combination.
 3. Release the key combination.
 4. Save the settings.
 
@@ -129,7 +129,7 @@ DragAndZoom.settings
 3. Drag the map.
 4. Release the button.
 
-The ASD remains at the final map position.
+The ASD stays where you left it.
 
 Use the mouse wheel to zoom in and out. The plugin uses vatSys's native range limits and rendering APIs.
 
@@ -192,12 +192,8 @@ DragAndZoom\bin\Release\vatSys.DragAndZoom.dll
 
 ## Compatibility
 
-The plugin uses vatSys's plugin API, its window and control classes, and the ASD methods exposed by the installed vatSys executable. Changes to vatSys's assembly version or internal ASD implementation may require a rebuild or compatibility update.
+The plugin uses vatSys's plugin API, its window and control classes, and the ASD methods of the installed vatSys executable. A new vatSys assembly version or a change to its ASD code may need a rebuild or an update to the plugin.
 
 ## License
 
 This project is licensed under the GNU General Public License v3.0. See [LICENSE](LICENSE).
-
-## Acknowledgements
-
-Developed for the vatSys community.
