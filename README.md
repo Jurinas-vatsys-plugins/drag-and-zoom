@@ -1,21 +1,18 @@
 # Drag and Zoom
 
-A vatSys plugin that lets you drag the ASD to a new position and keeps it there, and zooms with the mouse wheel.
-
-Repository: <https://github.com/Jurinas-vatsys-plugins/drag-and-zoom>
+A vatSys plugin that pans the ASD by dragging, keeps it where you drop it, and zooms it with the mouse wheel.
 
 ## Features
 
-- Keeps the ASD at the position reached after panning.
-- Supports a configurable pan mouse button:
+- Keeps the ASD where you drag it.
+- Pans with the mouse button of your choice:
   - Middle Button (default)
   - Left Button
   - Right Button
   - XButton 1
   - XButton 2
 - Keeps the pan button's normal click: a click goes to vatSys, a drag pans.
-- Restores vatSys native middle-button behaviour when another pan button is selected.
-- Adds mouse-wheel zoom using vatSys's configured range limits.
+- Zooms with the mouse wheel, as far as vatSys's own range limits allow.
 - Optionally disables the native ASD right-button zoom box.
 - Lets you record a keyboard shortcut for the settings window (none by default).
 - Has a vatSys-style settings window and an enable/disable item in the vatSys top menu.
@@ -85,16 +82,16 @@ Click the mouse-button capture button and press the mouse button you want on it.
 - XButton 1
 - XButton 2
 
-The default is Middle Button. When another button is selected, the plugin no longer handles the middle button and vatSys receives its native middle-button input.
+The default is Middle Button. All buttons pan the same way. With any other button selected, the plugin leaves the middle button alone and vatSys handles it natively.
 
 ### Keep Normal Click
 
-Applies when a pan button other than Middle Button is selected. Enabled by default.
+Applies to every pan button. Enabled by default.
 
-- Enabled: a press that is released without moving is passed to vatSys as a normal click with that button (for example, left-click still selects tracks). The map pans only once the cursor moves beyond the Windows drag threshold (a few pixels) while the button is held.
+- Enabled: a press that is released without moving is passed to vatSys as a normal click with that button (for example, left-click still selects tracks, middle-click still changes a label colour). The map pans only once the cursor moves beyond the Windows drag threshold (a few pixels) while the button is held.
 - Disabled: every press of the selected button pans and never reaches vatSys.
 
-Starting a pan with a non-middle button never triggers vatSys's middle-click functions (such as the label colour change). While a two-click vatSys function is in progress (moving a label, zoom box, BRL, reroute), the next press of the pan button goes to vatSys to complete it instead of panning.
+A drag never triggers the button's vatSys click functions, even when it starts on a label or track. While a two-click vatSys function is in progress (moving a label, zoom box, BRL, reroute), the next press of the pan button goes to vatSys to complete it instead of panning.
 
 ### Disable Zoom Box
 
@@ -131,7 +128,7 @@ DragAndZoom.settings
 
 The ASD stays where you left it.
 
-Use the mouse wheel to zoom in and out. The plugin uses vatSys's native range limits and rendering APIs.
+Use the mouse wheel to zoom. Each notch changes the displayed range by a factor of 1.25, smaller when zooming in and larger when zooming out, so a step looks the same at any scale. vatSys keeps the range within its own limits: 0.1 to 30 NM on a Ground ASD and 10 to 9999 NM on other ASDs. You can zoom while panning; the pan carries on at the new scale.
 
 ## Diagnostics
 
@@ -141,7 +138,7 @@ The plugin writes:
 DragAndZoom.log
 ```
 
-beside the DLL. The log records plugin loading, menu registration, settings changes, pan input, passed-through clicks, wheel input, and zoom range changes.
+beside the DLL. It records plugin loading, any vatSys members the plugin could not find, settings changes, the start and end of each pan, clicks passed to vatSys, and the range before and after each zoom.
 
 If no log is created:
 
@@ -193,6 +190,19 @@ DragAndZoom\bin\Release\vatSys.DragAndZoom.dll
 ## Compatibility
 
 The plugin uses vatSys's plugin API, its window and control classes, and the ASD methods of the installed vatSys executable. A new vatSys assembly version or a change to its ASD code may need a rebuild or an update to the plugin.
+
+All access to vatSys internals is in `AsdBridge.cs`. If a newer vatSys renames or removes one of those members, the plugin lists it in `DragAndZoom.log` at startup and turns off only the feature that needs it.
+
+## Source layout
+
+| File | Purpose |
+|---|---|
+| `DragAndZoomPlugin.cs` | Plugin entry point; routes ASD mouse input, zooms, owns the settings and builds the menu |
+| `PanController.cs` | The pan gesture (idle, pending, panning), shared by every button |
+| `AsdBridge.cs` | The only code that touches vatSys internals; finds them by reflection once at startup |
+| `NativeInput.cs` | Decodes Win32 mouse and keyboard messages |
+| `Settings.cs` | Settings and their file format |
+| `SettingsWindow.cs` | The settings window and its button, key and toggle controls |
 
 ## License
 
