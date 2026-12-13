@@ -14,8 +14,8 @@ Repository: <https://github.com/Jurinas-vatsys-plugins/drag-and-zoom>
   - XButton 1
   - XButton 2
 - Keeps the pan button's normal click: a click goes to vatSys, a drag pans.
-- Restores vatSys native middle-button behaviour when another pan button is selected.
-- Adds mouse-wheel zoom using vatSys's configured range limits.
+- Leaves the middle button entirely to vatSys when another pan button is selected.
+- Adds smooth mouse-wheel zoom down to vatSys's own range limits (Ground ASD 0.1–30 NM, other ASDs 10–9999 NM).
 - Optionally disables the native ASD right-button zoom box.
 - Lets you record a keyboard shortcut for the settings window (none by default).
 - Has a vatSys-style settings window and an enable/disable item in the vatSys top menu.
@@ -85,16 +85,16 @@ Click the mouse-button capture button and press the mouse button you want on it.
 - XButton 1
 - XButton 2
 
-The default is Middle Button. When another button is selected, the plugin no longer handles the middle button and vatSys receives its native middle-button input.
+The default is Middle Button. Every button, the middle one included, pans the same way. When another button is selected, the plugin no longer handles the middle button and vatSys receives its native middle-button input.
 
 ### Keep Normal Click
 
-Applies when a pan button other than Middle Button is selected. Enabled by default.
+Applies to every pan button. Enabled by default.
 
-- Enabled: a press that is released without moving is passed to vatSys as a normal click with that button (for example, left-click still selects tracks). The map pans only once the cursor moves beyond the Windows drag threshold (a few pixels) while the button is held.
+- Enabled: a press that is released without moving is passed to vatSys as a normal click with that button (for example, left-click still selects tracks, middle-click still changes a label colour). The map pans only once the cursor moves beyond the Windows drag threshold (a few pixels) while the button is held.
 - Disabled: every press of the selected button pans and never reaches vatSys.
 
-Starting a pan with a non-middle button never triggers vatSys's middle-click functions (such as the label colour change). While a two-click vatSys function is in progress (moving a label, zoom box, BRL, reroute), the next press of the pan button goes to vatSys to complete it instead of panning.
+A drag never triggers the button's vatSys click functions, wherever it starts. While a two-click vatSys function is in progress (moving a label, zoom box, BRL, reroute), the next press of the pan button goes to vatSys to complete it instead of panning.
 
 ### Disable Zoom Box
 
@@ -131,7 +131,7 @@ DragAndZoom.settings
 
 The ASD stays where you left it.
 
-Use the mouse wheel to zoom in and out. The plugin uses vatSys's native range limits and rendering APIs.
+Use the mouse wheel to zoom in and out. Each notch divides (in) or multiplies (out) the displayed range by 1.25, so every step looks the same at any scale. vatSys clamps the range to its own limits: 0.1–30 NM on a Ground ASD, 10–9999 NM on other ASDs. Zooming while panning keeps panning from the new scale.
 
 ## Diagnostics
 
@@ -193,6 +193,19 @@ DragAndZoom\bin\Release\vatSys.DragAndZoom.dll
 ## Compatibility
 
 The plugin uses vatSys's plugin API, its window and control classes, and the ASD methods of the installed vatSys executable. A new vatSys assembly version or a change to its ASD code may need a rebuild or an update to the plugin.
+
+All access to vatSys internals is in `AsdBridge.cs`. Missing members are listed in `DragAndZoom.log` at startup, and only the feature that needs them is turned off.
+
+## Source layout
+
+| File | Purpose |
+|---|---|
+| `DragAndZoomPlugin.cs` | Plugin entry, message filter that routes ASD input, wheel zoom, settings ownership, menu |
+| `PanController.cs` | The pan gesture: Idle → Pending → Panning, the same for every button |
+| `AsdBridge.cs` | The only code that touches vatSys internals (reflection, resolved once) |
+| `NativeInput.cs` | Win32 mouse/keyboard message decoding |
+| `Settings.cs` | Settings model and file format |
+| `SettingsWindow.cs` | Settings window and its capture/toggle controls |
 
 ## License
 

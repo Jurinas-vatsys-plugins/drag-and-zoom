@@ -43,7 +43,12 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="AsdBridge.cs" />
     <Compile Include="DragAndZoomPlugin.cs" />
+    <Compile Include="NativeInput.cs" />
+    <Compile Include="PanController.cs" />
+    <Compile Include="Settings.cs" />
+    <Compile Include="SettingsWindow.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
